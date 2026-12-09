@@ -125,7 +125,7 @@ export function initForms() {
       const zs = showZipNote(form);
       const problems = validate(form, { outOfArea: zs.checked && !zs.inArea });
       if (problems.length) { status(form, 'Please fix the highlighted fields.', true); problems[0].el.focus(); return; }
-      // Spam protection: a filled hidden field, or a form sent faster than a person could fill it.
+      // Spam check: a filled hidden field, or a form sent faster than a person could fill it.
       const hp = $('[name=company_website]', form);
       if (hp && hp.value) { location.href = path(THANKS[kind] || '/'); return; }
       if ((Date.now() - form._t0) / 1000 < cfg.minSeconds) { status(form, 'Please take a moment to review your details, then press the button again.', true); return; }
@@ -139,8 +139,8 @@ export function initForms() {
         status(form, `We couldn't send that. Please try again, or call ${cfg.phone}.`, true);
         return;
       }
-      if (kind === 'talk') track('lead_talk', { source: payload.source, plan_interest: payload.planInterest });
-      if (kind === 'waitlist') track('lead_waitlist', { source: payload.source, past_customer: payload.pastCustomer });
+      if (kind === 'talk') track('lead_talk', { source: payload.source, plan_interest: payload.planInterest }, payload.eventId);
+      if (kind === 'waitlist') track('lead_waitlist', { source: payload.source, past_customer: payload.pastCustomer }, payload.eventId);
       if (kind === 'refer') {
         form.outerHTML = `<div role="status" tabindex="-1" id="refer-done"><h2 style="font-size:var(--fs-2)">Thank you.</h2><p>We'll reach out to your neighbor. We only contact people who agreed to hear from us.</p></div>`;
         const d = document.getElementById('refer-done'); if (d) d.focus();

@@ -40,9 +40,9 @@ function send(name, params, eventId) {
     window.fbq('track', META_MAP[name], p, { eventID: eventId });
   }
 }
-export function track(name, params = {}) {
+export function track(name, params = {}, id) {
   if (optedOut || (!cfg.ga4 && !cfg.metaPixel)) return;
-  const eventId = uuid();
+  const eventId = id || uuid();
   if (!loaded) queue.push([name, params, eventId]); else send(name, params, eventId);
   return eventId;
 }

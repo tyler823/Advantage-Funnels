@@ -10,7 +10,7 @@ export function serve(d = dir, p = port) {
     const u = new URL(req.url, 'http://x'); let f = path.join(d, decodeURIComponent(u.pathname));
     if (!f.startsWith(d)) { res.writeHead(403); return res.end(); }
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
-    if (!fs.existsSync(f)) { res.writeHead(404, { 'Content-Type': types['.html'] }); return res.end(fs.readFileSync(path.join(d, '404.html'))); }
+    if (!fs.existsSync(f)) { res.writeHead(404, { 'Content-Type': types['.html'] }); const nf = path.join(d, '404.html'); return res.end(fs.existsSync(nf) ? fs.readFileSync(nf) : 'Not found'); }
     res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' }); res.end(fs.readFileSync(f));
   });
   return new Promise((r) => s.listen(p, () => r(s)));

@@ -134,7 +134,7 @@ export function homePage(ctx, variantKey = 'main') {
     <li>BBB A+ rated</li>
     <li>IICRC certified</li>
   </ul>
-  <!-- TESTIMONIAL SLOT (intentionally empty): add a testimonial component here only after
+  <!-- QUOTE SLOT (intentionally empty): add a customer quote here only after
        Tyler supplies the quote and the customer's written permission. -->
   </div></section>`;
 

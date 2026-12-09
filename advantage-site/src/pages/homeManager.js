@@ -46,14 +46,14 @@ export function homeManagerPage(ctx) {
 
   const calendar = `<section class="section section--fog" aria-labelledby="cal-title"><div class="container">
   ${SectionHeader({ title: 'Your four inspections', id: 'cal-title', intro: 'One visit each quarter, timed to what DFW weather does to a house.' })}
-  <div class="table-wrap"><table><caption class="visually-hidden">Quarterly inspection calendar</caption>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Quarterly inspection calendar"><table><caption class="visually-hidden">Quarterly inspection calendar</caption>
   <thead><tr><th scope="col">Quarter</th><th scope="col">When</th><th scope="col">Focus</th></tr></thead>
   <tbody>${CALENDAR.map(([q, w, f]) => `<tr><th scope="row">${q}</th><td>${esc(w)}</td><td>${esc(f)}</td></tr>`).join('')}</tbody></table></div>
   </div></section>`;
 
   const compare = live ? `<section class="section" aria-labelledby="cmp-title"><div class="container">
   ${SectionHeader({ title: 'Advantage and Home Manager side by side', id: 'cmp-title' })}
-  <div class="table-wrap"><table><caption class="visually-hidden">Comparison of the two memberships</caption>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Membership comparison"><table><caption class="visually-hidden">Comparison of the two memberships</caption>
   <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th><th scope="col">Advantage</th><th scope="col">Home Manager</th></tr></thead>
   <tbody>
   <tr><th scope="row">Price</th><td>${money(A.monthly)}/mo</td><td>${money(H.yearly)}/yr or ${money(H.monthly)}/mo (${H.termMonths}-month)</td></tr>
@@ -79,7 +79,7 @@ export function homeManagerPage(ctx) {
   <div style="max-width:44rem">${VideoClickToPlay(ctx, { id: VIDEOS.homeManager.id, src: ctx.env.videos.homeManager || VIDEOS.homeManager.src, poster: VIDEOS.homeManager.poster, title: 'Clint Junell on Home Manager', alt: 'Video placeholder: Clint Junell talks about Advantage Home Manager' })}</div>
   </div></section>`;
 
-  const final = `<section class="section section--navy on-navy center" aria-labelledby="hmf-title"><div class="container">
+  const final = `<section class="section section--navy on-navy center"><div class="container">
   <h2 id="hmf-title">One call handles your house.</h2>
   <div class="btn-row" style="justify-content:center">${talk('Talk to us', 'primary')}${live ? Button(ctx, { label: 'Or join now', href: '/join?plan=home_manager', variant: 'secondary' }) : Button(ctx, { label: 'Get notified', open: 'waitlist', variant: 'secondary' })}</div>
   </div></section>`;

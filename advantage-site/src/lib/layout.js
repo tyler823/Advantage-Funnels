@@ -88,7 +88,7 @@ ${schemas}
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
   <div class="container">
-    <a class="brand" href="${link(ctx, '/')}" aria-label="Mr. Restore Advantage, home">
+    <a class="brand" href="${link(ctx, '/')}">
       <img src="${link(ctx, '/img/logo-112.webp')}" srcset="${link(ctx, '/img/logo-112.webp')} 1x, ${link(ctx, '/img/logo-224.webp')} 2x" width="56" height="56" alt="Mr. Restore Advantage logo">
       <span>Advantage Program</span>
     </a>
@@ -104,7 +104,7 @@ ${mainHtml}
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <a class="footer-logo" href="${link(ctx, '/')}" aria-label="Mr. Restore Advantage, home"><img src="${link(ctx, '/img/logo-224.webp')}" width="96" height="96" alt="Mr. Restore Advantage logo" loading="lazy"></a>
+      <a class="footer-logo" href="${link(ctx, '/')}"><img src="${link(ctx, '/img/logo-224.webp')}" width="96" height="96" alt="Mr. Restore Advantage logo" loading="lazy"></a>
       <div>
         <p><a href="${phone}" data-track="click_call">${BRAND.phoneDisplay}</a><br><a href="mailto:${BRAND.email}">${BRAND.email}</a></p>
         <p>Serving ${BRAND.serviceAreaLong}</p>
