@@ -29,7 +29,7 @@ if (fs.existsSync(envFile)) {
   }
 }
 const E = process.env;
-const fallbackHook = E.GHL_WEBHOOK_URL || '';
+const fallbackHook = E.GHL_FUNNEL_KEY || E.GHL_WEBHOOK_URL || '';
 const env = {
   webhooks: {
     talk: E.GHL_TALK_WEBHOOK_URL || fallbackHook,

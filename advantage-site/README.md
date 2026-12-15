@@ -19,3 +19,7 @@ Where things are:
 - `src/client/`: browser scripts (forms, tracking, calculator, join flow, payment hook).
 - `.env.example`: the settings the site reads (webhooks, analytics IDs).
 - Docs: `../docs/advantage/`.
+
+Environment variables for form webhooks (set in Netlify or a local `.env`; never commit real URLs):
+- `GHL_TALK_WEBHOOK_URL`, `GHL_WAITLIST_WEBHOOK_URL`, `GHL_REFER_WEBHOOK_URL`, `GHL_JOIN_WEBHOOK_URL`: one webhook per form.
+- `GHL_FUNNEL_KEY`: the single webhook URL used for all forms (waitlist, talk, refer, join) unless a form-specific variable above is set. `GHL_WEBHOOK_URL` is an older name that still works if `GHL_FUNNEL_KEY` is not set.
