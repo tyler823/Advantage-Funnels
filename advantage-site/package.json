@@ -4,8 +4,7 @@
   "description": "Mr. Restore Advantage Program site (takeadvantage.app)",
   "scripts": {
     "build": "node build.mjs",
-    "build:preview": "node build.mjs --preview --out dist-preview",
-    "build:live-test": "node build.mjs --offer-live --out dist-live",
+    "build:off": "node build.mjs --offer-off --out dist-off",
     "serve": "node scripts/serve.mjs dist",
     "test": "node tests/run-all.mjs"
   },

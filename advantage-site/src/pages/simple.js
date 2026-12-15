@@ -1,12 +1,12 @@
 // Smaller routes: /talk, /refer, thank-you pages, /terms, /privacy, 404.
 import { esc, link } from '../lib/html.js';
 import { BRAND } from '../config/offer.js';
-import { Button, TalkForm, ReferForm, WaitlistForm } from '../components/index.js';
+import { Button, TalkForm, ReferForm } from '../components/index.js';
 import { layout } from '../lib/layout.js';
 
-const wrap = (inner) => `<section class="section"><div class="container">${inner}</div></section>`;
+const wrap = (inner) => `<section class="section section--page"><div class="container">${inner}</div></section>`;
 const thanks = (title, lead, steps, extra = '') =>
-  `<section class="section"><div class="thanks"><h1>${esc(title)}</h1><p>${lead}</p>${steps ? `<ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>` : ''}${extra}</div></section>`;
+  `<section class="section section--page"><div class="thanks"><h1>${esc(title)}</h1><p>${lead}</p>${steps ? `<ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>` : ''}${extra}</div></section>`;
 
 export function talkPage(ctx) {
   const page = { path: '/talk', title: 'Talk to us | Mr. Restore Advantage Program', description: 'Have a question about the Advantage Program? Leave a few details and a Mr. Restore team member will call you.', source: 'website' };
@@ -21,16 +21,12 @@ export function referPage(ctx) {
 }
 
 export function thankYouTalk(ctx) {
-  const page = { path: '/thank-you-talk', title: 'Thank you | Mr. Restore Advantage Program', description: 'Thanks for reaching out to Mr. Restore.', noindex: true };
+  const page = { path: '/thank-you-talk', title: 'Thank you | Mr. Restore Advantage Program', description: 'Thanks for reaching out to Mr. Restore.', noindex: true, sticky: false };
   return { page, html: layout(ctx, page, thanks('Thanks. We got your details.', `We'll call you shortly from ${BRAND.phoneDisplay}.`, ['Keep your phone nearby.', `Prefer to talk now? Call <a href="${BRAND.phoneHref}" data-track="click_call">${BRAND.phoneDisplay}</a>.`], Button(ctx, { label: 'Back to the home page', href: '/', variant: 'secondary' }))) };
 }
-export function thankYouWaitlist(ctx) {
-  const page = { path: '/thank-you-waitlist', title: 'You are on the list | Mr. Restore Advantage Program', description: 'Thanks for joining the Advantage Program list.', noindex: true };
-  return { page, html: layout(ctx, page, thanks("You're on the list.", "We'll email you when Advantage opens. Past Mr. Restore customers get first access.", null, Button(ctx, { label: 'Back to the home page', href: '/', variant: 'secondary' }))) };
-}
 export function thankYouJoin(ctx) {
-  const page = { path: '/thank-you-join', title: 'Welcome | Mr. Restore Advantage Program', description: 'Welcome to the Mr. Restore Advantage Program.', noindex: true };
-  return { page, html: layout(ctx, page, thanks('Welcome to Advantage.', 'Your membership is set up. Here is what happens next.', ['Look for a confirmation email with your membership details.', 'We will contact you to schedule your first restoration inspection.', `Questions? Call <a href="${BRAND.phoneHref}" data-track="click_call">${BRAND.phoneDisplay}</a> or email <a href="mailto:${BRAND.email}">${BRAND.email}</a>.`])) };
+  const page = { path: '/thank-you-join', title: 'Welcome | Mr. Restore Advantage Program', description: 'Welcome to the Mr. Restore Advantage Program.', noindex: true, sticky: false };
+  return { page, html: layout(ctx, page, thanks('Welcome to Advantage.', 'Your membership is set up. Here is what happens next.', ['Look for a confirmation email with your membership details.', 'Our team will reach out to schedule your first inspection.', `Questions? Call <a href="${BRAND.phoneHref}" data-track="click_call">${BRAND.phoneDisplay}</a> or email <a href="mailto:${BRAND.email}">${BRAND.email}</a>.`])) };
 }
 
 export function termsPage(ctx) {
@@ -43,6 +39,6 @@ export function privacyPage(ctx) {
 }
 export function notFoundPage(ctx) {
   const page = { path: '/404', title: 'Page not found | Mr. Restore Advantage Program', description: 'This page could not be found.', noindex: true };
-  const html = `<section class="section"><div class="thanks"><h1>We can't find that page.</h1><p>It may have moved. Here are two ways back.</p><div class="btn-row" style="justify-content:center">${Button(ctx, { label: 'Go to the home page', href: '/' })}${Button(ctx, { label: `Call ${BRAND.phoneDisplay}`, href: BRAND.phoneHref, variant: 'secondary', track: 'click_call' })}</div></div></section>`;
+  const html = `<section class="section section--page"><div class="thanks"><h1>We can't find that page.</h1><p>It may have moved. Here are two ways back.</p><div class="btn-row" style="justify-content:center">${Button(ctx, { label: 'Go to the home page', href: '/' })}${Button(ctx, { label: `Call ${BRAND.phoneDisplay}`, href: BRAND.phoneHref, variant: 'secondary', track: 'click_call' })}</div></div></section>`;
   return { page, html: layout(ctx, page, html) };
 }

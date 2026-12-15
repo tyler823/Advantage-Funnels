@@ -1,38 +1,68 @@
 # Launch checklist and "Waiting on Tyler"
 
-## A. Waiting on Tyler (things only you can supply)
+**Status: the offer is live** (`OFFER_LIVE = true`). Sign-up sends people to the two GoHighLevel payment links. Nothing here is a waitlist any more.
+
+## How sign-up works (read this once)
+
+1. A visitor fills in the sign-up form on the home page (#join) or on /join: plan, name, email, mobile, address, ZIP, consent.
+2. If the ZIP is outside Dallas–Fort Worth: nothing is sent to checkout. The lead goes to the join webhook tagged `advantage_out_of_area` and the visitor sees the out-of-area message.
+3. Otherwise the details go to the **join webhook** (`formName: advantage_join`, tags `advantage_join_started`, `plan_advantage` or `plan_home_manager`, plus source and campaign tags). The page waits at most 2.5 seconds for the webhook. **If the webhook fails or is slow the visitor is still sent to checkout** (a `checkout_webhook_failed` analytics event is logged).
+4. The browser goes to the plan's GoHighLevel payment link. The site does not add name/email/phone to the link: GoHighLevel does not document prefilling for payment links, so the plain link is used.
+
+## Plans (single source: `advantage-site/src/config/offer.js`)
+
+| Plan | Price | Billing | Inspections | Credit |
+|---|---|---|---|---|
+| Advantage | $99/month | Month to month | 2 a year | $1,188 a year (every dollar becomes credit) |
+| Advantage Home Manager | $3,000/year | **Paid yearly only.** There is no monthly option anywhere. | 4 a year | $3,000 a year |
+
+Payment links live in `PAYMENT_LINKS` in `offer.js`. To change one without editing code, set `PAYMENT_LINK_ADVANTAGE` or `PAYMENT_LINK_HOME_MANAGER` in the hosting settings and redeploy.
+
+## A. Settings in the hosting dashboard (Netlify)
+
+| Setting | Purpose | Status |
+|---|---|---|
+| `GHL_JOIN_WEBHOOK_URL` (or the shared `GHL_FUNNEL_KEY`) | Where sign-ups are sent. Needed for the contact + tags to reach GoHighLevel. | Confirm it is set |
+| `GHL_TALK_WEBHOOK_URL`, `GHL_REFER_WEBHOOK_URL` | "Request a call" and "Refer a neighbor". Each falls back to `GHL_FUNNEL_KEY`, then `GHL_WEBHOOK_URL`. | Confirm |
+| `GA4_ID`, `META_PIXEL_ID` | Analytics (see tracking.md). | Optional |
+| `PAYMENT_LINK_ADVANTAGE`, `PAYMENT_LINK_HOME_MANAGER` | Optional: override the payment links in `offer.js`. | Optional |
+| `VIDEO_DAMAGE_URL` | Optional: override the Vimeo player URL for the home page video. | Optional |
+| `SITE_URL` | `https://takeadvantage.app` | Confirm |
+
+`GHL_WAITLIST_WEBHOOK_URL` is no longer used and can be deleted.
+
+## B. GoHighLevel setup (only you can do this)
+
+1. **After-payment redirect:** open each of the two payment links in GoHighLevel and, if it offers a "redirect after payment" / "success URL" setting, set it to `https://takeadvantage.app/thank-you-join`. If GoHighLevel does not offer it, buyers see GoHighLevel's own confirmation page, which is fine.
+2. **Workflow on the tag `advantage_join_started`:** the sign-up webhook creates/updates the contact and adds this tag as the visitor heads to checkout. Build a workflow on it: e.g. wait 1 day, and if the contact has no paid transaction, send an "you were almost done" text/email with the payment link. Also useful: tags `plan_advantage` / `plan_home_manager`, `past_customer`, and `advantage_out_of_area` (people outside DFW).
+3. **Mark paid members:** the website cannot see whether the card was charged. Add a workflow on "payment received" that tags the contact `advantage_member`.
+4. **Test both payment links** with a real small test (or test mode) end to end.
+
+## C. Things still waiting on Tyler
 
 | # | Need | Where it goes | Status |
 |---|---|---|---|
-| 1 | **Hosting answer:** where is takeadvantage.app hosted (Netlify, Vercel, Cloudflare Pages, GoHighLevel sites, other)? The repo has no hosting settings, so I could not tell. Whoever manages it must publish only the `advantage-site/dist` folder, using the build command `npm install && npm run build` run inside `advantage-site`. | Hosting dashboard | Open |
-| 2 | **GoHighLevel webhook URLs** (four): Talk, Waitlist, Refer, Join. Create one inbound-webhook workflow trigger for each and give me (or paste into the host settings) the URLs. Consider retiring the four old triggers whose URLs are in the old funnels' source and git history. | Environment settings `GHL_TALK_WEBHOOK_URL`, `GHL_WAITLIST_WEBHOOK_URL`, `GHL_REFER_WEBHOOK_URL`, `GHL_JOIN_WEBHOOK_URL` (or one `GHL_WEBHOOK_URL` for all) | Open |
-| 3 | **Test one lead of each form end to end in GoHighLevel** after the URLs are set. The site tries a normal request first and falls back to a "send without reading the reply" request if the browser blocks it, so a failure here would be silent on the GHL side. Check that the tags in the payload examples (docs/advantage/test-results.md) show up on the contact. | GHL | Open |
-| 4 | **Google Analytics 4 ID** (`G-...`) | `GA4_ID` | Open |
-| 5 | **Meta Pixel ID**, plus a Conversions API token if you want server-side events (see tracking.md) | `META_PIXEL_ID` | Open |
-| 6 | **Real DFW ZIP list.** The list in `advantage-site/src/config/service-area.js` is a broad PLACEHOLDER. | That file | Open |
-| 7 | **Photos:** hero photo of a Mr. Restore inspector with a thermal camera in a home (WebP or AVIF, 1200 x 900). Replace `public/img/hero-placeholder.svg` and its alt text in `src/pages/home.js`. No stock disaster images. | `public/img/` | Open |
-| 8 | **Videos:** inspection walkthrough and Clint on Home Manager, plus a 16:9 poster image for each. Host the files, then set `VIDEO_INSPECTION_URL` and `VIDEO_HOME_MANAGER_URL` (or the `VIDEOS` section of `src/config/offer.js`). Until then each slot reads "Video coming soon". The old videos in the repo were empty files and were not reused. | Environment settings | Open |
-| 9 | **Approved membership terms** to replace the placeholder at /terms | `src/pages/simple.js` (`termsPage`) | Open |
-| 10 | **Privacy information** to replace the placeholder at /privacy (also needed before turning on paid ads) | `src/pages/simple.js` (`privacyPage`) | Open |
-| 11 | **Texas license information** for the footer (currently "[Texas license information to come]") | `BRAND.licenseText` in `src/config/offer.js` | Open |
-| 12 | **Payment provider decision:** GoHighLevel payments or Stripe Checkout. The /join page is built so the provider can be swapped (`src/client/payment.js`). For now it ends on "Payments coming soon". | Decision, then a build task | Open |
-| 13 | **Written-permission testimonials**, if you want any. A commented-out slot is in `src/pages/home.js`. None are included. | | Optional |
-| 14 | **Font files for "Open Sauce Sans"** if you want that exact font. The site uses your font stack with no external font download, so it falls back to Open Sans / Segoe UI / Helvetica on devices without it. | `src/styles/main.css` | Optional |
-| 15 | **Confirm fact claims on the page**: "Serving DFW since 2008", "BBB A+ rated", "IICRC certified". I used them exactly as you supplied; please confirm they are current. | | Open |
+| 1 | **Approved membership terms** to replace the placeholder at /terms. The sign-up form tells people "By joining you agree to the membership terms", so this matters before real sign-ups. Then remove `noindex: true` from `termsPage` in `src/pages/simple.js` and `/terms` from the noindex list in `build.mjs`. | `src/pages/simple.js` | **Open: do before promoting** |
+| 2 | **Privacy information** to replace the placeholder at /privacy (also needed before paid ads) | `src/pages/simple.js` | **Open** |
+| 3 | **Real DFW ZIP list.** `src/config/service-area.js` is a broad PLACEHOLDER. | That file | **Open** |
+| 4 | **Texas license text** for the footer. Leave `BRAND.licenseText` empty and no license line shows (no placeholder is ever shown). | `BRAND.licenseText` in `src/config/offer.js` | Open |
+| 5 | **A quote from Clint**, if wanted. Fill `CLINT_QUOTE` in `src/config/offer.js`; while it is empty the quote block does not appear. | `src/config/offer.js` | Optional |
+| 6 | **Videos** for "Inspection walkthrough" and "Clint on Home Manager": set `VIDEO_INSPECTION_URL` / `VIDEO_HOME_MANAGER_URL`. Until set, those sections are hidden. | Environment settings | Optional |
+| 7 | **Confirm fact claims:** "Serving DFW since 2008", "BBB A+ rated", "IICRC certified". | | Open |
+| 8 | **Font:** "Open Sauce Sans" is listed first in the font stack but is not shipped; Open Sans (self-hosted, `public/fonts/`) is used. Add Open Sauce files if you own the licence. | `src/styles/main.css` | Optional |
+| 9 | **Written-permission testimonials**, if you want any. None are included. | | Optional |
 
-## B. Steps before the first deploy (OFFER_LIVE stays false)
+## D. Deploying
 
-1. Set the environment settings above in the host (items 2, 4, 5 and `SITE_URL=https://takeadvantage.app`).
-2. Point the host at `advantage-site`, build command `npm install && npm run build`, publish folder `dist`.
-3. Point `mrrestore.takeadvantage.app` at the same site so the redirect rules apply (redirects.md).
-4. After deploy, spot-check: `/`, `/home-manager`, a bad address (404), `mrrestore.takeadvantage.app/anything` (should land on takeadvantage.app), `/fear-funnel-one` (should land on /).
-5. Submit one test of each form and confirm the contact and tags in GoHighLevel.
-6. Do **not** publish the repository root.
+- Host: publish only `advantage-site/dist`, build command `npm install && npm run build`, run inside `advantage-site`.
+- Point `mrrestore.takeadvantage.app` at the same site so the redirect rules apply (redirects.md). `/thank-you-waitlist` now redirects to `/`.
+- After deploy, spot-check `/`, `/join`, `/home-manager`, a bad address (404), and `/thank-you-waitlist` (should land on `/`).
+- Do **not** publish the repository root.
 
-## C. Turning the offer on later
+## E. Emergency switch
 
-1. In `advantage-site/src/config/offer.js` change `OFFER_LIVE = false` to `OFFER_LIVE = true`.
-2. Replace the /terms placeholder with the approved membership terms, and remove `noindex: true` from `termsPage` (in `src/pages/simple.js`) so /terms can be found. Remove the `/terms` line from the noindex list in `build.mjs` (`_headers` section) too.
-3. Decide the payment provider and connect it (item 12). Until then /join ends on "Payments coming soon" and nothing is charged.
-4. Re-run the checks: `cd advantage-site && npm install && npm test` (runs the compliance sweep and the browser checks), then Lighthouse (`CHROME_PATH=... node tests/lighthouse.mjs dist`).
-5. To look at the live version before launch without changing the setting, run `npm run build:preview` and open the preview with `?preview_offer=1` on the end of any address. This works only on preview builds; it does not exist in production builds.
+If you ever need to stop online sign-ups (for example a payment link is broken), set `OFFER_LIVE = false` in `advantage-site/src/config/offer.js` and redeploy. The sign-up form is then replaced by a "Talk to us" card, and nobody is sent to checkout. Prices stay visible. There is no waitlist.
+
+## F. Re-running the checks
+
+`cd advantage-site && npm install && npm test` (static checks, compliance sweep, browser checks). Lighthouse: `CHROME_PATH=/path/to/chrome node tests/lighthouse.mjs dist`.

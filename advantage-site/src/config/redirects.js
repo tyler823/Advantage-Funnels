@@ -23,6 +23,8 @@ export const PATH_REDIRECTS = [
   ['/funnel-1', '/', 'Likely old shortcut'],
   ['/funnel-2', '/', 'Likely old shortcut'],
   ['/credit-math', '/', 'Likely old shortcut'],
+  // The waitlist is over: the offer is live
+  ['/thank-you-waitlist', '/', 'Waitlist retired, offer is live'],
   // Old plan and section pages
   ['/plans', '/', 'Old plans section'],
   ['/pricing', '/', 'Old plans section'],

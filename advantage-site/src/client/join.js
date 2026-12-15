@@ -1,55 +1,84 @@
-import { cfg, $, $$, path, clean, digits } from './util.js';
-import { validate, zipState } from './forms.js';
+// The sign-up form (home #join section and /join page): plan cards + details, then the GoHighLevel webhook, then the payment link.
+import { cfg, $, $$, path, clean, digits, uuid } from './util.js';
+import { validate, zipState, tagList, commonFields, status } from './forms.js';
 import { zip5 } from './zip.js';
-import { track } from './tracking.js';
-import { PLAN_INFO, provider } from './payment.js';
+import { getUtms, track, flushNow } from './tracking.js';
+import { planInfo, sendWithTimeout, goToCheckout } from './payment.js';
+
+const PLANS = ['advantage', 'home_manager'];
+
+export function selectPlan(plan) {
+  if (!PLANS.includes(plan)) return;
+  const r = $(`#join-form input[name=plan][value=${plan}]`);
+  if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+}
 
 export function initJoin() {
-  const root = $('[data-join]'); if (!root) return;
-  const panels = $$('[data-panel]', root); const dots = $$('[data-step-dot]', root);
-  const t0 = Date.now(); let began = false; let details = {};
+  const form = $('#join-form'); if (!form) return;
+  form._t0 = Date.now();
   const q = new URLSearchParams(location.search).get('plan');
-  const initial = q === 'home_manager' ? 'home_manager_monthly' : q === 'advantage' ? 'advantage' : null;
-  if (initial) { const r = $(`input[name=plan][value=${initial}]`, root); if (r) r.checked = true; }
-  const selected = () => $('input[name=plan]:checked', root).value;
-  const show = (n) => {
-    panels.forEach((p) => { p.hidden = p.dataset.panel !== String(n); });
-    dots.forEach((d) => { const i = Number(d.dataset.stepDot); d.classList.toggle('is-current', i === Math.min(n, 3)); d.classList.toggle('is-done', i < n); });
-    if (n === 3) $$('[data-summary]', root).forEach((s) => { s.hidden = s.dataset.summary !== selected(); });
-    const h = n === 4 ? $('[data-panel="4"]', root) : $('h1', root); if (h) { h.tabIndex = -1; h.focus(); }
-  };
-  $$('[data-next]', root).forEach((b) => b.addEventListener('click', () => {
-    const to = Number(b.dataset.next);
-    if (to === 2 && !began) { began = true; track('begin_join', { plan: PLAN_INFO[selected()].tier, billing: PLAN_INFO[selected()].billing }); }
-    show(to);
-  }));
-  const f2 = $('#join-details', root);
-  const z = $('[name=zip]', f2); const note = $('[data-zip-note]', f2);
-  const check = () => { const s = zipState(f2); note.textContent = s.checked && !s.inArea ? cfg.outOfArea : ''; return s; };
+  if (q) selectPlan(q);
+  // Buttons and links with data-plan (the plan cards) pick the matching card, then scroll to #join like any link.
+  document.addEventListener('click', (e) => { const t = e.target.closest('[data-plan]'); if (t) selectPlan(t.dataset.plan); });
+
+  const z = $('[name=zip]', form); const note = $('[data-zip-note]', form);
+  const check = () => { const s = zipState(form); note.textContent = s.checked && !s.inArea ? cfg.outOfArea : ''; return s; };
   z.addEventListener('blur', check);
-  f2.addEventListener('submit', (e) => {
+  z.addEventListener('input', () => { if (zip5(z.value).length === 5) check(); else note.textContent = ''; });
+  $$('input,select', form).forEach((el) => el.addEventListener('input', () => {
+    const w = el.closest('[data-field]');
+    if (w && w.classList.contains('has-error')) { const er = $('.field-error', w); if (er) er.textContent = ''; w.classList.remove('has-error'); el.removeAttribute('aria-invalid'); }
+  }));
+
+  const btn = $('button[type=submit]', form); const label = btn.textContent;
+  const reset = () => { form._busy = false; btn.disabled = false; btn.textContent = label; };
+  window.addEventListener('pageshow', (e) => { if (e.persisted) reset(); }); // back from checkout with the Back button
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (form._busy) return;
     const s = check();
-    const problems = validate(f2, { outOfArea: false });
-    if (problems.length) { problems[0].el.focus(); return; }
-    if (s.checked && !s.inArea) { z.focus(); return; } // not available outside the service area
-    const g = (n) => clean($(`[name=${n}]`, f2).value);
-    details = { firstName: g('firstName'), lastName: g('lastName'), email: g('email'), phone: digits(g('phone')), address: g('address'), zip: zip5(g('zip')) };
-    if ($('[name=company_website]', f2).value || Date.now() - t0 < cfg.minSeconds * 1000) { show(4); return; }
-    track('join_details', { plan: PLAN_INFO[selected()].tier });
-    show(3);
-  });
-  const f3 = $('#join-review', root);
-  f3.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const problems = validate(f3); if (problems.length) { problems[0].el.focus(); return; }
-    const btn = $('button[type=submit]', f3); const label = btn.textContent; btn.disabled = true; btn.textContent = 'One moment…';
-    try {
-      await provider().start(details, selected());
-      show(4);
-    } catch (err) {
-      btn.disabled = false; btn.textContent = label;
-      const s = $('[data-status]', f3); s.textContent = `We couldn't finish that. Please try again, or call ${cfg.phone}.`; s.classList.add('is-error');
+    const outOfArea = s.checked && !s.inArea;
+    const problems = validate(form, { outOfArea });
+    if (problems.length) { status(form, 'Please fix the highlighted fields.', true); problems[0].el.focus(); return; }
+    if ($('[name=company_website]', form).value) { location.href = path('/'); return; } // hidden field filled in: a bot
+    if ((Date.now() - form._t0) / 1000 < cfg.minSeconds) { status(form, 'Please take a moment to review your details, then press the button again.', true); return; }
+    form._busy = true; btn.disabled = true; status(form, '');
+
+    const g = (n) => clean(($(`[name=${n}]`, form) || {}).value);
+    const plan = ($('input[name=plan]:checked', form) || {}).value || 'advantage';
+    const info = planInfo(plan);
+    const utms = getUtms();
+    const source = document.body.dataset.source || 'website';
+    const eventId = uuid();
+    const past = Boolean(($('[name=pastCustomer]', form) || {}).checked);
+    const payload = {
+      ...commonFields(form, source), eventId,
+      formName: 'advantage_join', plan, price: info.price, billing: info.billing,
+      firstName: g('firstName'), lastName: g('lastName'), email: g('email'), phone: digits(g('phone')), address: g('address'), zip: zip5(g('zip')),
+      inServiceArea: !outOfArea, pastCustomer: past,
+    };
+    const extra = past ? ['past_customer'] : [];
+
+    if (outOfArea) { // never sent to checkout: the lead goes to GoHighLevel and the visitor sees the out-of-area message
+      payload.tags = tagList(['advantage_out_of_area', 'plan_' + plan, ...extra], utms, source);
+      btn.textContent = 'Sending…';
+      const r = await sendWithTimeout(cfg.webhooks.join, payload);
+      reset();
+      if (r.ok) status(form, "Thanks. We've saved your details and will be in touch if that changes.");
+      else status(form, `We couldn't send that. Please try again, or call ${cfg.phone}.`, true);
+      return;
     }
+
+    payload.tags = tagList(['advantage_join_started', 'plan_' + plan, ...extra], utms, source);
+    btn.textContent = 'Taking you to checkout…';
+    track('begin_checkout', { plan, value: info.price, currency: 'USD' }, eventId);
+    const r = await sendWithTimeout(cfg.webhooks.join, payload);
+    if (!r.ok) {
+      try { console.warn('The GoHighLevel webhook did not confirm (' + r.reason + '). Continuing to checkout.'); } catch (_) { /* ignore */ }
+      track('checkout_webhook_failed', { plan, reason: r.reason });
+    }
+    flushNow(); // send any waiting analytics events before the page changes
+    if (!goToCheckout(plan)) { reset(); status(form, `We couldn't open checkout. Please call ${cfg.phone} and we'll finish signing you up.`, true); }
   });
 }
