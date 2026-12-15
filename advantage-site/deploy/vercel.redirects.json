@@ -1,0 +1,268 @@
+{
+  "redirects": [
+    {
+      "source": "/home-manager",
+      "has": [
+        {
+          "type": "host",
+          "value": "mrrestore.takeadvantage.app"
+        }
+      ],
+      "destination": "https://takeadvantage.app/home-manager",
+      "permanent": true
+    },
+    {
+      "source": "/join",
+      "has": [
+        {
+          "type": "host",
+          "value": "mrrestore.takeadvantage.app"
+        }
+      ],
+      "destination": "https://takeadvantage.app/join",
+      "permanent": true
+    },
+    {
+      "source": "/talk",
+      "has": [
+        {
+          "type": "host",
+          "value": "mrrestore.takeadvantage.app"
+        }
+      ],
+      "destination": "https://takeadvantage.app/talk",
+      "permanent": true
+    },
+    {
+      "source": "/welcome",
+      "has": [
+        {
+          "type": "host",
+          "value": "mrrestore.takeadvantage.app"
+        }
+      ],
+      "destination": "https://takeadvantage.app/welcome",
+      "permanent": true
+    },
+    {
+      "source": "/new-home",
+      "has": [
+        {
+          "type": "host",
+          "value": "mrrestore.takeadvantage.app"
+        }
+      ],
+      "destination": "https://takeadvantage.app/new-home",
+      "permanent": true
+    },
+    {
+      "source": "/refer",
+      "has": [
+        {
+          "type": "host",
+          "value": "mrrestore.takeadvantage.app"
+        }
+      ],
+      "destination": "https://takeadvantage.app/refer",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "has": [
+        {
+          "type": "host",
+          "value": "mrrestore.takeadvantage.app"
+        }
+      ],
+      "destination": "https://takeadvantage.app/terms",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "mrrestore.takeadvantage.app"
+        }
+      ],
+      "destination": "https://takeadvantage.app/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "mrrestore.takeadvantage.app"
+        }
+      ],
+      "destination": "https://takeadvantage.app/",
+      "permanent": true
+    },
+    {
+      "source": "/fear-funnel-one",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/fear-funnel-one/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/advantage-funnel-two",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/advantage-funnel-two/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/archive",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/archive/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/Funnel_Video.mp4",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/badFunnel_Video.mp4",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/fear",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/funnel-1",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/funnel-2",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/credit-math",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/plans",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pricing",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/plan",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/essential",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/advanced",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/elite",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/calculator",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/credit",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/faq",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/enroll",
+      "destination": "/join",
+      "permanent": true
+    },
+    {
+      "source": "/signup",
+      "destination": "/join",
+      "permanent": true
+    },
+    {
+      "source": "/sign-up",
+      "destination": "/join",
+      "permanent": true
+    },
+    {
+      "source": "/activate",
+      "destination": "/join",
+      "permanent": true
+    },
+    {
+      "source": "/membership",
+      "destination": "/join",
+      "permanent": true
+    },
+    {
+      "source": "/concierge",
+      "destination": "/home-manager",
+      "permanent": true
+    },
+    {
+      "source": "/home-management",
+      "destination": "/home-manager",
+      "permanent": true
+    },
+    {
+      "source": "/referral",
+      "destination": "/refer",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/talk",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/talk",
+      "permanent": true
+    },
+    {
+      "source": "/thank-you",
+      "destination": "/thank-you-talk",
+      "permanent": true
+    },
+    {
+      "source": "/thanks",
+      "destination": "/thank-you-talk",
+      "permanent": true
+    }
+  ]
+}

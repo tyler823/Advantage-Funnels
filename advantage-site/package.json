@@ -1,0 +1,19 @@
+{
+  "name": "advantage-site",
+  "version": "1.0.0",
+  "description": "Mr. Restore Advantage Program site (takeadvantage.app)",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:preview": "node build.mjs --preview --out dist-preview",
+    "build:live-test": "node build.mjs --offer-live --out dist-live",
+    "serve": "node scripts/serve.mjs dist",
+    "test": "node tests/run-all.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "lighthouse": "^13.7.0"
+  },
+  "private": true,
+  "type": "module"
+}
