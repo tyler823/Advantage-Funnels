@@ -1,8 +1,8 @@
-// The page shell shared by every route: head/meta, header, footer, the two pop-up forms, sticky bar.
+// The page shell shared by every route: head/meta, header (with mobile drawer), footer, sticky mobile bar.
 import { esc, link } from './html.js';
 import { BRAND, TIERS, FORM_RULES } from '../config/offer.js';
 import { DFW_ZIPS } from '../config/service-area.js';
-import { TalkForm, WaitlistForm, StickyMobileBar } from '../components/index.js';
+import { StickyMobileBar, ICON } from '../components/index.js';
 
 export function localBusinessSchema(ctx) {
   return {
@@ -19,33 +19,30 @@ export function localBusinessSchema(ctx) {
   };
 }
 
-// Data the browser scripts need. Prices are included ONLY when the offer is live.
+// Data the browser scripts need.
 function runtimeConfig(ctx) {
   const t = TIERS;
   return {
     live: ctx.live,
     base: ctx.base || '',
-    preview: Boolean(ctx.preview),
     webhooks: ctx.env.webhooks,
+    paymentProvider: ctx.env.payment,
+    paymentLinks: ctx.live ? ctx.env.paymentLinks : {},
+    webhookWaitMs: 2500,
     ga4: ctx.env.ga4,
     metaPixel: ctx.env.metaPixel,
-    payment: ctx.env.payment,
     zips: DFW_ZIPS,
     minSeconds: FORM_RULES.minSecondsToSubmit,
     utmDays: FORM_RULES.utmDays,
     outOfArea: FORM_RULES.outOfAreaMessage,
     consentText: FORM_RULES.consentTalk,
     phone: BRAND.phoneDisplay,
-    tiers: ctx.live
-      ? {
-          advantage: { monthly: t.advantage.monthly, creditPerYear: t.advantage.creditPerYear },
-          home_manager: { monthly: t.homeManager.monthly, yearly: t.homeManager.yearly, creditPerYear: t.homeManager.creditPerYear },
-        }
-      : null,
+    plans: {
+      advantage: { price: t.advantage.monthly, billing: 'monthly' },
+      home_manager: { price: t.homeManager.yearly, billing: 'yearly' },
+    },
   };
 }
-
-const NAV_ICON_CALL = '';
 
 export function layout(ctx, page, mainHtml) {
   const url = ctx.siteUrl + (page.canonicalPath ?? page.path);
@@ -55,10 +52,12 @@ export function layout(ctx, page, mainHtml) {
     .map((s) => `<script type="application/ld+json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script>`)
     .join('\n');
   const cfg = JSON.stringify(runtimeConfig(ctx)).replace(/</g, '\\u003c');
-  const talkSource = page.source || 'website';
-  const phone = BRAND.phoneHref;
-  const joinOrNotify = ctx.live ? '' : '';
-  void joinOrNotify; void NAV_ICON_CALL;
+  const h = page.home ? '' : link(ctx, '/'); // on the home page the nav scrolls; elsewhere it goes to the home page section
+  const nav = [['How it works', `${h}#how`], ['Plans', `${h}#plans`], ['About', `${h}#clint`]];
+  const cta = `<a class="btn btn--primary btn--sm" href="${page.home || page.path === '/join' ? '#join' : link(ctx, '/join') + '#join'}" data-track="cta_header">Start building credit</a>`;
+  const navLinks = nav.map(([t, a]) => `<a href="${a}">${t}</a>`).join('');
+  const license = BRAND.licenseText ? ` · ${esc(BRAND.licenseText)}` : '';
+  const sticky = page.sticky !== false;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -71,6 +70,7 @@ ${robots}
 <meta name="theme-color" content="#0D2442">
 <link rel="icon" href="${link(ctx, '/img/favicon-64.png')}" type="image/png">
 <link rel="apple-touch-icon" href="${link(ctx, '/img/ADVANTAGE-LOGO.png')}">
+<link rel="preload" href="${link(ctx, '/fonts/open-sans-latin-wght.woff2')}" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mr. Restore Advantage Program">
 <meta property="og:title" content="${esc(page.title)}">
@@ -84,52 +84,39 @@ ${robots}
 ${schemas}
 <style>/*__CSS__*/</style>
 </head>
-<body data-base="${esc(ctx.base || '')}"${page.sticky ? ' class="has-sticky-page"' : ''}>
+<body data-base="${esc(ctx.base || '')}" data-source="${esc(page.source || 'website')}"${sticky ? ' class="has-sticky"' : ''}>
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header">
-  <div class="container">
+<header class="site-header" data-header>
+  <div class="container header-row">
     <a class="brand" href="${link(ctx, '/')}">
-      <img src="${link(ctx, '/img/logo-112.webp')}" srcset="${link(ctx, '/img/logo-112.webp')} 1x, ${link(ctx, '/img/logo-224.webp')} 2x" width="56" height="56" alt="Mr. Restore Advantage logo">
-      <span>Advantage Program</span>
+      <span class="brand-mark"><img src="${link(ctx, '/img/logo-112.webp')}" srcset="${link(ctx, '/img/logo-112.webp')} 1x, ${link(ctx, '/img/logo-224.webp')} 2x" width="44" height="44" alt=""></span>
+      <span class="brand-text"><strong>Mr. Restore</strong> <span>ADVANTAGE</span></span>
     </a>
-    <div class="header-actions">
-      <a class="header-phone" href="${phone}" data-track="click_call">${BRAND.phoneDisplay}</a>
-      <button class="btn btn--secondary btn--sm" type="button" data-open="talk">Talk to us</button>
-    </div>
+    <nav class="nav-desktop" aria-label="Main">${navLinks}<a class="nav-phone" href="${BRAND.phoneHref}" data-track="click_call">${BRAND.phoneDisplay}</a>${cta}</nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-drawer" data-menu><span class="menu-open">${ICON.menu}</span><span class="menu-close">${ICON.close}</span><span class="visually-hidden">Menu</span></button>
   </div>
+  <nav class="drawer" id="site-drawer" aria-label="Main menu" data-drawer hidden>
+    <div class="container">${navLinks}<a href="${BRAND.phoneHref}" data-track="click_call">Call ${BRAND.phoneDisplay}</a>${cta}</div>
+  </nav>
 </header>
 <main id="main" tabindex="-1">
 ${mainHtml}
 </main>
 <footer class="site-footer">
   <div class="container">
-    <div class="footer-grid">
-      <a class="footer-logo" href="${link(ctx, '/')}"><img src="${link(ctx, '/img/logo-224.webp')}" width="96" height="96" alt="Mr. Restore Advantage logo" loading="lazy"></a>
-      <div>
-        <p><a href="${phone}" data-track="click_call">${BRAND.phoneDisplay}</a><br><a href="mailto:${BRAND.email}">${BRAND.email}</a></p>
-        <p>Serving ${BRAND.serviceAreaLong}</p>
-      </div>
+    <div class="footer-row">
+      <p class="footer-copy">© ${BRAND.year} ${BRAND.company} · ${BRAND.legalName} · ${BRAND.serviceAreaShort}${license}</p>
       <ul class="footer-links">
-        <li><a href="${link(ctx, '/terms')}">Membership terms</a></li>
+        <li><a href="${link(ctx, '/terms')}">Terms</a></li>
         <li><a href="${link(ctx, '/privacy')}">Privacy</a></li>
-        <li><a href="${BRAND.mainSite}">mrrestore.com</a></li>
+        <li><a href="mailto:${BRAND.email}">${BRAND.email}</a></li>
       </ul>
     </div>
-    <p class="footer-legal">© ${BRAND.year} Mr. Restore (${BRAND.legalName}). ${esc(BRAND.licenseText)}</p>
   </div>
 </footer>
-${page.sticky ? StickyMobileBar(ctx) : ''}
-<dialog class="modal" id="modal-talk" aria-labelledby="modal-talk-title" data-modal="talk">
-  <button class="modal-close" type="button" data-close aria-label="Close">×</button>
-  <div class="modal-inner"><h2 id="modal-talk-title">Talk to us</h2><p class="small">Tell us a little and we'll call you from ${BRAND.phoneDisplay}.</p>${TalkForm(ctx, 'mtalk', { source: talkSource })}</div>
-</dialog>
-${ctx.live ? '' : `<dialog class="modal" id="modal-waitlist" aria-labelledby="modal-waitlist-title" data-modal="waitlist">
-  <button class="modal-close" type="button" data-close aria-label="Close">×</button>
-  <div class="modal-inner"><h2 id="modal-waitlist-title">Get notified when Advantage opens</h2><p class="small">Opening soon. Past Mr. Restore customers get first access.</p>${WaitlistForm(ctx, 'mwait', { source: talkSource })}</div>
-</dialog>`}
+${sticky ? StickyMobileBar(ctx, { home: page.home || page.path === '/join' }) : ''}
 <div class="consent" data-consent hidden role="region" aria-label="Cookie choices"><p>We use simple analytics to see which pages help people. No names, emails or phone numbers are included.</p><button class="btn btn--ok btn--sm" type="button" data-consent-ok>OK</button><button class="btn btn--secondary btn--sm" type="button" data-consent-no>Opt out</button></div>
 <script type="application/json" id="adv-config">${cfg}</script>
-${ctx.preview ? `<script>/*__PREVIEW__*/</script>` : ''}
 <script src="${link(ctx, '/assets/app.js')}" defer></script>
 </body>
 </html>`;

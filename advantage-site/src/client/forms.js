@@ -68,24 +68,24 @@ export function commonFields(form, source) {
   };
 }
 
-export async function postWebhook(url, payload) {
+export async function postWebhook(url, payload, { keepalive = false } = {}) {
   if (!url) throw new Error('no-webhook');
   const body = JSON.stringify(payload);
   try {
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive });
     if (!r.ok) throw new Error('status-' + r.status);
     return 'ok';
   } catch (e) {
     if (String(e.message).startsWith('status-')) throw e;
     // Blocked by the browser (cross-origin)? Fall back to a "simple" request that needs no permission check.
-    await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body });
+    await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body, keepalive });
     return 'opaque';
   }
 }
 
-function status(form, msg, isError) { const s = $('[data-status]', form); if (s) { s.textContent = msg || ''; s.classList.toggle('is-error', Boolean(isError)); } }
+export function status(form, msg, isError) { const s = $('[data-status]', form); if (s) { s.textContent = msg || ''; s.classList.toggle('is-error', Boolean(isError)); } }
 
-const THANKS = { talk: '/thank-you-talk', waitlist: '/thank-you-waitlist' };
+const THANKS = { talk: '/thank-you-talk' };
 
 function buildPayload(form, kind) {
   const f = (n) => clean(($(`[name=${n}]`, form) || {}).value);
@@ -100,11 +100,6 @@ function buildPayload(form, kind) {
     return { ...base, formName: 'advantage_talk', firstName: f('firstName'), phone: digits(f('phone')), email: f('email'), planInterest: plan,
       tags: tagList([zs.inArea ? 'advantage_lead' : 'advantage_out_of_area', 'plan_' + slug(plan)], utms, source) };
   }
-  if (kind === 'waitlist') {
-    const past = Boolean(($('[name=pastCustomer]', form) || {}).checked);
-    return { ...base, formName: 'advantage_waitlist', firstName: f('firstName'), phone: digits(f('phone')), email: f('email'), pastCustomer: past,
-      tags: tagList(['advantage_waitlist', ...(zs.inArea ? [] : ['advantage_out_of_area']), ...(past ? ['past_customer'] : [])], utms, source) };
-  }
   // refer
   const nc = f('neighborContact');
   return { ...base, consent: undefined, formName: 'advantage_refer', referrerName: f('referrerName'), referrerEmail: f('referrerEmail'), neighborFirstName: f('neighborFirstName'),
@@ -113,7 +108,7 @@ function buildPayload(form, kind) {
 }
 
 export function initForms() {
-  $$('form[data-form="talk"],form[data-form="waitlist"],form[data-form="refer"]').forEach((form) => {
+  $$('form[data-form="talk"],form[data-form="refer"]').forEach((form) => {
     const kind = form.dataset.form;
     form._t0 = Date.now();
     const zip = $('[name=zip]', form);
@@ -140,7 +135,6 @@ export function initForms() {
         return;
       }
       if (kind === 'talk') track('lead_talk', { source: payload.source, plan_interest: payload.planInterest }, payload.eventId);
-      if (kind === 'waitlist') track('lead_waitlist', { source: payload.source, past_customer: payload.pastCustomer }, payload.eventId);
       if (kind === 'refer') {
         form.outerHTML = `<div role="status" tabindex="-1" id="refer-done"><h2 style="font-size:var(--fs-2)">Thank you.</h2><p>We'll reach out to your neighbor. We only contact people who agreed to hear from us.</p></div>`;
         const d = document.getElementById('refer-done'); if (d) d.focus();

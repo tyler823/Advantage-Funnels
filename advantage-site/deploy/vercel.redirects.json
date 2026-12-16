@@ -160,6 +160,11 @@
       "permanent": true
     },
     {
+      "source": "/thank-you-waitlist",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/plans",
       "destination": "/",
       "permanent": true

@@ -1,5 +1,4 @@
-// FAQ copy, exactly as supplied. Items with liveOnly:true are hidden while OFFER_LIVE is false.
-// Numbers in the live-only items come from the offer config so they can never drift.
+// FAQ copy. Numbers come from the offer config so they can never drift.
 import { TIERS } from '../config/offer.js';
 import { money } from '../lib/html.js';
 
@@ -8,8 +7,8 @@ const H = TIERS.homeManager;
 
 export const FAQ = [
   { q: 'What is the Advantage Program?', a: 'A membership for DFW homeowners. A Mr. Restore restoration pro inspects your home on a schedule, and every dollar you pay builds restoration credit you can use when something goes wrong.' },
-  { liveOnly: true, q: "What's the difference between Advantage and Home Manager?", a: `Advantage is ${money(A.monthly)} a month with ${A.inspectionsPerYear} inspections a year. Home Manager is ${money(H.yearly)} a year, or ${money(H.monthly)} a month, with ${H.inspectionsPerYear} inspections a year. It also adds top priority, a direct line to our co-founder Clint Junell, and one-call home maintenance: we arrange the plumber, HVAC tech or other trade for you.` },
-  { liveOnly: true, q: 'Where does my money go?', a: `Every dollar becomes restoration credit on your account. Pay ${money(A.monthly)}, and ${money(A.monthly)} is added.` },
+  { q: "What's the difference between Advantage and Home Manager?", a: `Advantage is ${money(A.monthly)} a month, month to month, with ${A.inspectionsPerYear} inspections a year. Home Manager is ${money(H.yearly)} a year, paid yearly, with ${H.inspectionsPerYear} inspections a year. It also adds top priority, a direct line to our co-founder Clint Junell, and one call for any home repair: we arrange the plumber, HVAC tech or other trade for you.` },
+  { q: 'Where does my money go?', a: `Every dollar becomes restoration credit on your account. Pay ${money(A.monthly)}, and ${money(A.monthly)} is added.` },
   { q: 'What can I use credit on?', a: 'Any restoration work Mr. Restore does: water, fire and storm damage, contents cleaning and storage, repairs and reconstruction. You can use it on an insurance claim job or a job you pay for yourself.' },
   { q: 'Can I use credit for plumbing, HVAC or other repairs?', a: 'No. Credit is for restoration work only. Home Manager members can call us to arrange those trades, but credit doesn\'t pay for them.' },
   { q: 'How does credit work with my insurance?', a: 'If you have a claim and we do the work, your credit goes toward your share of the restoration bill. Whatever you don\'t use stays on your account. We work for the property owner and bill the insurance company.' },
@@ -22,12 +21,11 @@ export const FAQ = [
   { q: 'Is this insurance?', a: 'No. It doesn\'t replace your homeowners insurance. It\'s a membership that builds credit for restoration work with Mr. Restore.' },
   { q: 'What does priority response mean?', a: 'When you call with damage, members go ahead of non-members in our schedule, and Home Manager members go first.' },
   { q: 'Who is eligible?', a: 'Owners of single-family homes in the Dallas–Fort Worth Metroplex.' },
-  { liveOnly: true, q: 'Can I get a discount?', a: 'No. Every dollar you pay becomes credit, so prices are the same for everyone, including for paying a year up front.' },
+  { q: 'Can I get a discount?', a: 'No. Every dollar you pay becomes credit, so prices are the same for everyone.' },
 ];
 
-export const visibleFaq = (live) => FAQ.filter((f) => live || !f.liveOnly);
-export const faqSchema = (live) => ({
+export const faqSchema = () => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: visibleFaq(live).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 });

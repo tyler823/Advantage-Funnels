@@ -30,10 +30,10 @@ const CONSENT_KEY = 'adv_consent';
 let optedOut = false;
 let loaded = false;
 const queue = [];
-const META_MAP = { view_plans: 'ViewContent', lead_talk: 'Lead', lead_waitlist: 'Lead', begin_join: 'InitiateCheckout', purchase: 'Purchase' };
+const META_MAP = { view_plans: 'ViewContent', lead_talk: 'Lead', begin_checkout: 'InitiateCheckout', purchase: 'Purchase' };
 
 function send(name, params, eventId) {
-  if (window.gtag && cfg.ga4) window.gtag('event', name, params);
+  if (window.gtag && cfg.ga4) window.gtag('event', name, { ...params, transport_type: 'beacon' });
   if (window.fbq && cfg.metaPixel && META_MAP[name]) {
     const p = { ...params };
     if (name === 'purchase') { p.currency = 'USD'; }
@@ -48,6 +48,7 @@ export function track(name, params = {}, id) {
 }
 
 function loadScripts() {
+  if (loaded) return;
   if (cfg.ga4) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
@@ -64,6 +65,9 @@ function loadScripts() {
   loaded = true;
   queue.splice(0).forEach((a) => send(...a));
 }
+
+// Loads the analytics scripts right away (used just before the browser leaves for checkout) so waiting events are sent.
+export function flushNow() { if (!loaded && !optedOut && (cfg.ga4 || cfg.metaPixel)) loadScripts(); }
 
 export function initAnalytics() {
   if (!cfg.ga4 && !cfg.metaPixel) return;

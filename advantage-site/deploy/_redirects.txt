@@ -20,6 +20,7 @@ https://mrrestore.takeadvantage.app/* https://takeadvantage.app/ 301!
 /funnel-1 / 301
 /funnel-2 / 301
 /credit-math / 301
+/thank-you-waitlist / 301
 /plans / 301
 /pricing / 301
 /plan / 301

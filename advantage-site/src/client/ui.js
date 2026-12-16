@@ -1,28 +1,18 @@
-import { cfg, $, $$, path, money } from './util.js';
+import { $, $$ } from './util.js';
 import { track } from './tracking.js';
 
-export function initModals() {
-  const dialogs = {};
-  $$('dialog[data-modal]').forEach((d) => {
-    dialogs[d.dataset.modal] = d;
-    $('[data-close]', d).addEventListener('click', () => d.close());
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); // click on the dark backdrop
-  });
-  const open = (name, plan) => {
-    const d = dialogs[name];
-    if (!d || typeof d.showModal !== 'function') return false;
-    const form = $('form', d);
-    if (form) { form._t0 = Date.now(); if (plan) { const p = $('[name=plan]', form); const i = $('[name=interest]', form); if (p) p.value = plan; if (i) i.value = plan; } }
-    d.showModal();
-    const first = $('input:not([type=hidden]):not([tabindex="-1"]),select', d); if (first) first.focus();
-    return true;
+// Mobile menu drawer: button toggles it, Escape and any link close it.
+export function initMenu() {
+  const btn = $('[data-menu]'); const drawer = $('[data-drawer]'); if (!btn || !drawer) return;
+  const set = (open) => {
+    btn.setAttribute('aria-expanded', String(open));
+    drawer.hidden = !open;
+    document.documentElement.classList.toggle('menu-open', open);
   };
-  document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-open]'); if (!t) return;
-    const name = t.dataset.open;
-    if (open(name, t.dataset.plan)) { e.preventDefault(); return; }
-    if (name === 'waitlist') { e.preventDefault(); location.href = path('/join'); } // very old browsers
-  });
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  drawer.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); } });
+  window.matchMedia('(min-width:900px)').addEventListener('change', (m) => { if (m.matches) set(false); });
 }
 
 export function initTalkPagePrefill() {
@@ -39,50 +29,23 @@ export function initAccordion() {
   }));
 }
 
-export function initSticky() {
-  const bar = $('[data-sticky-bar]'); const hero = $('[data-hero]') || $('main > section');
-  if (!bar || !hero || !('IntersectionObserver' in window)) return;
-  new IntersectionObserver(([en]) => {
-    const show = !en.isIntersecting && en.boundingClientRect.bottom < 0;
-    bar.classList.toggle('is-visible', show);
-    document.body.classList.toggle('has-sticky', show);
-  }).observe(hero);
-}
-
+// Lite video: only a poster and a play button load with the page. The Vimeo player is added after the click.
 export function initVideo() {
   $$('[data-video]').forEach((box) => {
     const btn = $('[data-video-play]', box); if (!btn) return;
     btn.addEventListener('click', () => {
-      const v = document.createElement('video');
-      v.controls = true; v.playsInline = true; v.preload = 'auto'; v.src = box.dataset.videoSrc;
-      v.setAttribute('aria-label', btn.getAttribute('aria-label').replace('Play video: ', ''));
-      box.replaceChildren(v); // the poster and button are removed; the file is only requested now
-      v.play().catch(() => {});
-      v.focus();
+      const src = box.dataset.videoSrc;
+      const f = document.createElement('iframe');
+      f.src = src + (src.includes('?') ? '&' : '?') + 'autoplay=1';
+      f.title = box.dataset.videoTitle || 'Video';
+      f.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media';
+      f.setAttribute('allowfullscreen', '');
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      box.replaceChildren(f); // the poster and button are removed; the player is only requested now
+      f.focus();
       track('video_play', { video_id: box.dataset.videoId });
     });
   });
-}
-
-export function initCalculator() {
-  const root = $('[data-calculator]'); if (!root || !cfg.tiers) return;
-  const slider = $('#calc-months', root); const num = $('#calc-number', root); const cap = $('#calc-caption', root); const val = $('#calc-months-val', root);
-  let used = false;
-  const update = (fromUser) => {
-    const plan = $('input[name=calc-plan]:checked', root).value;
-    const months = Number(slider.value);
-    const monthly = cfg.tiers[plan].monthly;
-    num.textContent = money(monthly * months);
-    cap.textContent = `in restoration credit after ${months} ${months === 1 ? 'month' : 'months'}`;
-    val.textContent = months;
-    if (fromUser && !used) {
-      used = true;
-      try { if (sessionStorage.getItem('adv_calc')) return; sessionStorage.setItem('adv_calc', '1'); } catch (e) {}
-      track('calculator_used', { plan });
-    }
-  };
-  slider.addEventListener('input', () => update(true));
-  $$('input[name=calc-plan]', root).forEach((r) => r.addEventListener('change', () => update(true)));
 }
 
 export function initViewPlans() {

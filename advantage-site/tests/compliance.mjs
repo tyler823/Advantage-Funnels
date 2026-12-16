@@ -20,6 +20,8 @@ const ALLOWED = [
   /Is this a home inspection or a home warranty\?/gi, /It&#39;s not a real estate inspection/gi, /No\. It doesn/gi,
   /Neither\. It/gi, /not insurance/gi, /Not insurance/g,
   /,"Home warranty"/g,
+  // Headline copy supplied for the redesign (approved wording, used exactly):
+  /What we(&#39;|')re protecting you from/gi, /Real protection\./g,
 ];
 // "no discounts or promo codes" is a required statement on /join, so promo is allowed only there.
 const SKIP_DIRS = new Set(['node_modules', '.git', 'tests', 'deploy']);

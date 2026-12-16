@@ -51,6 +51,7 @@ Paths that still exist keep their path:
 | /advanced | / | Old Advanced tier |
 | /elite | / | Old Elite tier |
 | /calculator | / | Old calculator section |
+| /thank-you-waitlist | / | The waitlist is over: the offer is live |
 | /credit | / | Old credit section |
 | /faq | / | Old FAQ section |
 | /enroll | /join | Old enroll step |
