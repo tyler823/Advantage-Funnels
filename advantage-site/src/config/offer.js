@@ -12,7 +12,6 @@ export const OFFER_LIVE = true;
 export const BRAND = {
   programName: 'Mr. Restore Advantage Program',
   company: 'Mr. Restore',
-  legalName: 'Core Group Restoration, Inc.',
   phoneDisplay: '877-631-7576',
   phoneHref: 'tel:+18776317576',
   email: 'info@mrrestore.com',

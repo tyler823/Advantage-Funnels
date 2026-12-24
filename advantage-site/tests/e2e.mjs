@@ -196,7 +196,7 @@ console.log('\n== "Request a call" and Refer forms ==');
   await p.click('#ptalk button[type=submit]'); await p.waitForURL(/thank-you-talk/, { timeout: 5000 });
   const t = received.find((r) => r.url === '/talk');
   ok('Talk form posts to the Talk webhook and ends on /thank-you-talk (tags advantage_lead, plan_home_manager, consent)', t && ['advantage_lead', 'plan_home_manager', 'source_website'].every((x) => t.body.tags.includes(x)) && t.body.consent.given === true && t.body.formName === 'advantage_talk');
-  ok('Thank-you-talk page says we will call from 877-631-7576', /call you shortly from 877-631-7576/.test(await p.textContent('main')));
+  ok('Thank-you-talk page says the team will call, without naming the calling number', /Someone from our team will call you/.test(await p.textContent('main')));
   await p.context().close();
   p = await newPage(servers.t.url + '/refer', { width: 1280, height: 900 }); received.length = 0;
   await fill(p, '#prefer', { referrerName: 'Rita Ref', referrerEmail: 'r@example.com', neighborFirstName: 'Ned', neighborContact: '(972) 555-0133', zip: '75034', neighborAgreed: true }); await wait(3300);

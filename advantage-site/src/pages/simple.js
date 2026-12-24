@@ -10,7 +10,7 @@ const thanks = (title, lead, steps, extra = '') =>
 
 export function talkPage(ctx) {
   const page = { path: '/talk', title: 'Talk to us | Mr. Restore Advantage Program', description: 'Have a question about the Advantage Program? Leave a few details and a Mr. Restore team member will call you.', source: 'website' };
-  const html = wrap(`<div class="form-card"><h1 style="font-size:var(--fs-3)">Talk to us</h1><p>Tell us a little and we'll call you from ${BRAND.phoneDisplay}. Prefer to call? <a href="${BRAND.phoneHref}" data-track="click_call">${BRAND.phoneDisplay}</a></p>${TalkForm(ctx, 'ptalk', { source: 'website' })}</div>`);
+  const html = wrap(`<div class="form-card"><h1 style="font-size:var(--fs-3)">Talk to us</h1><p>Tell us a little and someone from our team will call you. Prefer to call us? <a href="${BRAND.phoneHref}" data-track="click_call">${BRAND.phoneDisplay}</a></p>${TalkForm(ctx, 'ptalk', { source: 'website' })}</div>`);
   return { page, html: layout(ctx, page, html) };
 }
 
@@ -22,7 +22,7 @@ export function referPage(ctx) {
 
 export function thankYouTalk(ctx) {
   const page = { path: '/thank-you-talk', title: 'Thank you | Mr. Restore Advantage Program', description: 'Thanks for reaching out to Mr. Restore.', noindex: true, sticky: false };
-  return { page, html: layout(ctx, page, thanks('Thanks. We got your details.', `We'll call you shortly from ${BRAND.phoneDisplay}.`, ['Keep your phone nearby.', `Prefer to talk now? Call <a href="${BRAND.phoneHref}" data-track="click_call">${BRAND.phoneDisplay}</a>.`], Button(ctx, { label: 'Back to the home page', href: '/', variant: 'secondary' }))) };
+  return { page, html: layout(ctx, page, thanks('Thanks. We got your details.', 'Someone from our team will call you.', ['Keep your phone nearby. The call may come from a number you don\'t recognize.', `Prefer to talk now? Call <a href="${BRAND.phoneHref}" data-track="click_call">${BRAND.phoneDisplay}</a>.`], Button(ctx, { label: 'Back to the home page', href: '/', variant: 'secondary' }))) };
 }
 export function thankYouJoin(ctx) {
   const page = { path: '/thank-you-join', title: 'Welcome | Mr. Restore Advantage Program', description: 'Welcome to the Mr. Restore Advantage Program.', noindex: true, sticky: false };
