@@ -25,7 +25,7 @@ export function plansSection(ctx) {
     <p class="price-sub">${esc(A.commitment)}</p>
     <ul class="checklist">
       <li>${ICON.check}<span>Every dollar becomes restoration credit (${money(A.creditPerYear)} a year)</span></li>
-      <li>${ICON.check}<span>${A.inspectionsPerYear} restoration inspections a year (spring and fall)</span></li>
+      <li>${ICON.check}<span>${A.inspectionsPerYear} restoration inspections a year</span></li>
       <li>${ICON.check}<span>Photo report and follow-up after every visit</span></li>
       <li>${ICON.check}<span>Priority response, ahead of non-members</span></li>
     </ul>

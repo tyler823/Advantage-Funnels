@@ -41,7 +41,7 @@ export const HERO_SVG = `<svg role="img" aria-label="Blueprint-style drawing of 
 </g>
 <g fill="#9CC3EE" fill-opacity="0.75" font-family="Open Sans, sans-serif" font-size="11" font-weight="600" letter-spacing="1">
 <text x="260" y="466" text-anchor="middle">42'-0"</text><text x="462" y="466" text-anchor="middle">22'-0"</text>
-<text x="44" y="40">PLAN NO. ADV-02 · DFW RESIDENCE</text><text x="44" y="56" fill-opacity="0.5">SPRING INSPECTION · VISIT 1 OF 2</text>
+<text x="44" y="40">PLAN NO. ADV-02 · DFW RESIDENCE</text><text x="44" y="56" fill-opacity="0.5">HOME INSPECTION · VISIT 1 OF 2</text>
 <text x="454" y="296" text-anchor="middle" font-size="9" fill-opacity="0.6">W/H</text>
 </g>
 <g clip-path="url(#advh-lens)">

@@ -103,6 +103,8 @@ function buildPayload(form, kind) {
   // refer
   const nc = f('neighborContact');
   return { ...base, consent: undefined, formName: 'advantage_refer', referrerName: f('referrerName'), referrerEmail: f('referrerEmail'), neighborFirstName: f('neighborFirstName'),
+    // The contact GoHighLevel creates is the neighbor, so send their details in the same fields the other forms use.
+    planInterest: 'referral', firstName: f('neighborFirstName'), email: emailOk(nc) ? nc : '', phone: emailOk(nc) ? '' : digits(nc),
     neighborEmail: emailOk(nc) ? nc : '', neighborPhone: emailOk(nc) ? '' : digits(nc), neighborAgreedToContact: Boolean(($('[name=neighborAgreed]', form) || {}).checked),
     tags: tagList(['advantage_referral', ...(zs.inArea ? [] : ['advantage_out_of_area'])], utms, 'referral') };
 }

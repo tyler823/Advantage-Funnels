@@ -54,7 +54,7 @@ export function initJoin() {
     const past = Boolean(($('[name=pastCustomer]', form) || {}).checked);
     const payload = {
       ...commonFields(form, source), eventId,
-      formName: 'advantage_join', plan, price: info.price, billing: info.billing,
+      formName: 'advantage_join', plan, planInterest: plan, price: info.price, billing: info.billing,
       firstName: g('firstName'), lastName: g('lastName'), email: g('email'), phone: digits(g('phone')), address: g('address'), zip: zip5(g('zip')),
       inServiceArea: !outOfArea, pastCustomer: past,
     };

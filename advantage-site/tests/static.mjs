@@ -51,7 +51,7 @@ for (const p of ['/', '/welcome', '/new-home', '/join']) {
   ok('Home: video is a lite embed (no iframe, no vimeo request until click)', !/<iframe/.test(h) && /data-video-src="https:\/\/player\.vimeo\.com\/video\/1170335388\?h=fb8ec62380/.test(h));
   ok('Home: hero SVG is inline, its ids are prefixed, and it uses °F', /<svg role="img" aria-label="Blueprint-style drawing/.test(h) && /id="advh-bp"/.test(h) && !/id="(bp|bp5|th|hot|lens)"/.test(h) && /89\.2°F/.test(h));
   ok('Home: hero illustration overlay copy', /Moisture behind the wall, caught before it's a disaster/.test(h) && /Supply line flagged: fix within 30 days/.test(h) && /\$1,188/.test(h) && /after 12 months of Advantage/.test(h));
-  ok('Footer: © 2027 Mr. Restore · Core Group Restoration, Inc. · Dallas–Fort Worth, Terms, Privacy, info@mrrestore.com', /© 2027 Mr\. Restore · Core Group Restoration, Inc\. · Dallas–Fort Worth/.test(h) && /info@mrrestore\.com/.test(h));
+  ok('Footer: © 2027 Mr. Restore · Dallas–Fort Worth, Terms, Privacy, info@mrrestore.com', /© 2027 Mr\. Restore · Dallas–Fort Worth/.test(h) && /info@mrrestore\.com/.test(h));
 }
 for (const p of PAGES) {
   const h = htmlOf('dist', p).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ');

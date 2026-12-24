@@ -105,7 +105,7 @@ ${mainHtml}
 <footer class="site-footer">
   <div class="container">
     <div class="footer-row">
-      <p class="footer-copy">© ${BRAND.year} ${BRAND.company} · ${BRAND.legalName} · ${BRAND.serviceAreaShort}${license}</p>
+      <p class="footer-copy">© ${BRAND.year} ${BRAND.company} · ${BRAND.serviceAreaShort}${license}</p>
       <ul class="footer-links">
         <li><a href="${link(ctx, '/terms')}">Terms</a></li>
         <li><a href="${link(ctx, '/privacy')}">Privacy</a></li>
