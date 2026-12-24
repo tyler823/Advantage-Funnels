@@ -7,11 +7,12 @@ import { layout } from '../lib/layout.js';
 const A = TIERS.advantage;
 const H = TIERS.homeManager;
 
-const CALENDAR = [
-  ['Q1', 'February–March', 'Late-freeze damage check and pre-storm-season readiness'],
-  ['Q2', 'May–June', 'After peak hail season: roof line, windows, attic, water intrusion; summer AC drain lines'],
-  ['Q3', 'August–September', 'Heat and drought stress: slab and foundation moisture signs, water heater, HVAC'],
-  ['Q4', 'October–November', "Freeze prep before DFW's average first freeze (about Nov 22): pipes, outdoor faucets, attic, heating"],
+// Visits are scheduled with each member, so never tie them to months or seasons.
+const FOCUS = [
+  ['Storms', 'Roof line, gutters, windows and doors, the attic and signs of water getting in'],
+  ['Freezes', 'Exposed pipes, outdoor faucets, the attic and heating'],
+  ['Heat and drought', 'AC drain lines, the water heater, HVAC and signs of slab or foundation moisture'],
+  ['Fire', 'Things around the house that could start one'],
 ];
 const WHO = [
   "Busy professionals who don't want to chase contractors",
@@ -50,11 +51,11 @@ export function homeManagerPage(ctx) {
   <div class="cards cards--3">${blocks.map(([t, b]) => `<div class="card"><h3>${esc(t)}</h3><p>${esc(b)}</p></div>`).join('')}</div>
   </div></section>`;
 
-  const calendar = `<section class="section section--warm" aria-labelledby="cal-title"><div class="container">
-  ${SectionHeader({ eyebrow: 'Your year', title: 'Your four inspections', id: 'cal-title', intro: 'One visit each quarter, timed to what DFW weather does to a house.' })}
-  <div class="table-wrap" tabindex="0" role="region" aria-label="Quarterly inspection calendar"><table><caption class="visually-hidden">Quarterly inspection calendar</caption>
-  <thead><tr><th scope="col">Quarter</th><th scope="col">When</th><th scope="col">Focus</th></tr></thead>
-  <tbody>${CALENDAR.map(([q, w, f]) => `<tr><th scope="row">${q}</th><td>${esc(w)}</td><td>${esc(f)}</td></tr>`).join('')}</tbody></table></div>
+  const visits = `<section class="section section--warm" aria-labelledby="visits-title"><div class="container">
+  ${SectionHeader({ eyebrow: 'Your year', title: 'Your four inspections', id: 'visits-title', intro: "Four visits a year, scheduled with you. Over the year, we look at your house the way DFW's worst days would." })}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="What we watch for"><table><caption class="visually-hidden">What we watch for across your four inspections</caption>
+  <thead><tr><th scope="col">What we plan for</th><th scope="col">What we look at</th></tr></thead>
+  <tbody>${FOCUS.map(([r, d]) => `<tr><th scope="row">${esc(r)}</th><td>${esc(d)}</td></tr>`).join('')}</tbody></table></div>
   </div></section>`;
 
   const inspect = `<section class="section" aria-labelledby="chk-title"><div class="container">
@@ -106,5 +107,5 @@ export function homeManagerPage(ctx) {
     source: 'website',
   };
   void link;
-  return { page, html: layout(ctx, page, [hero, included, calendar, inspect, compare, who, terms, video, final].join('\n')) };
+  return { page, html: layout(ctx, page, [hero, included, visits, inspect, compare, who, terms, video, final].join('\n')) };
 }
